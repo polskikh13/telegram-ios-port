@@ -10,6 +10,9 @@ swift_library(
     ]),
     copts = [
         "-warnings-as-errors",
+        # exteraGram port CI: Swift 6.3 (Xcode 26.6) crashes in the CopyPropagation pass on ShareScreen.init
+        # under -Osize/WMO. Upstream builds with Xcode 27; until the runners have it, this module is not optimized.
+        "-Onone",
     ],
     deps = [
         "//submodules/AsyncDisplayKit",
