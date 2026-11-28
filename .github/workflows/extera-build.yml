@@ -1,5 +1,4 @@
 name: Extera build
-# registry touch
 
 # Manual build of the extera-port branch on GitHub's macOS runners.
 #   probe - only lists the Xcode versions installed on the runner (a couple of minutes)
@@ -18,6 +17,10 @@ on:
         description: macOS runner label
         type: string
         default: macos-latest
+      xcode:
+        description: Xcode version override (empty = versions.json)
+        type: string
+        default: ""
 
 jobs:
   build:
@@ -50,7 +53,10 @@ jobs:
       - name: Select Xcode
         if: inputs.mode != 'probe'
         run: |
-          XCODE_VERSION=$(python3 -c 'import json;print(json.load(open("versions.json"))["xcode"])')
+          XCODE_VERSION="${{ inputs.xcode }}"
+          if [ -z "$XCODE_VERSION" ]; then
+            XCODE_VERSION=$(python3 -c 'import json;print(json.load(open("versions.json"))["xcode"])')
+          fi
           XCODE_APP=$(ls -d /Applications/Xcode_${XCODE_VERSION}*.app 2>/dev/null | head -1)
           if [ -z "$XCODE_APP" ]; then
             echo "::error::Xcode $XCODE_VERSION is not installed on ${{ inputs.runner }}"
