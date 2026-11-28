@@ -48,7 +48,16 @@ jobs:
           # tgcalls is declared with a relative URL (../tgcalls.git), which would resolve to this repository's owner.
           # `init` copies URLs from .gitmodules into .git/config; override afterwards and never `sync` (it would undo it).
           git submodule init
-          git config submodule.submodules/TgVoipWebrtc/tgcalls.url https://github.com/TelegramMessenger/tgcalls.git
+          # Relative submodule URLs (../tgcalls.git, ../rlottie.git) resolve to this fork's owner; point them upstream.
+          git config --get-regexp '^submodule\..*\.url$' | while read key url; do
+            case "$url" in
+              https://github.com/${{ github.repository_owner }}/*)
+                new="https://github.com/TelegramMessenger/${url##*/}"
+                echo "$key: $url -> $new"
+                git config "$key" "$new"
+                ;;
+            esac
+          done
           git submodule update --recursive --depth 1 || git submodule update --recursive
 
       - name: Select Xcode
