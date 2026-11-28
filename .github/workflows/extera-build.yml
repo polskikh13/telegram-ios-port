@@ -1,0 +1,122 @@
+name: Extera build
+
+# Manual build of the extera-port branch on GitHub's macOS runners.
+#   probe - only lists the Xcode versions installed on the runner (a couple of minutes)
+#   check - simulator debug build with --continueOnError: a compile check that reports every error at once
+#   ipa   - release arm64 .ipa with the repo's fake codesigning, to be re-signed for a device (Sideloadly/AltStore)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: probe | check | ipa
+        type: choice
+        options: [probe, check, ipa]
+        default: probe
+      runner:
+        description: macOS runner label
+        type: string
+        default: macos-latest
+      xcode:
+        description: Xcode version override (empty = versions.json)
+        type: string
+        default: ""
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 355
+
+    steps:
+      - name: Runner info
+        run: |
+          sw_vers
+          ls -d /Applications/Xcode* || true
+          df -h /
+          echo "Required Xcode: $(curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/versions.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["xcode"])' || echo unknown)"
+
+      - name: Checkout
+        if: inputs.mode != 'probe'
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Submodules
+        if: inputs.mode != 'probe'
+        run: |
+          # tgcalls is declared with a relative URL (../tgcalls.git), which would resolve to this repository's owner.
+          git config submodule.submodules/TgVoipWebrtc/tgcalls.url https://github.com/TelegramMessenger/tgcalls.git
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth 1 || git submodule update --init --recursive
+
+      - name: Select Xcode
+        if: inputs.mode != 'probe'
+        run: |
+          XCODE_VERSION="${{ inputs.xcode }}"
+          if [ -z "$XCODE_VERSION" ]; then
+            XCODE_VERSION=$(python3 -c 'import json;print(json.load(open("versions.json"))["xcode"])')
+          fi
+          XCODE_APP=$(ls -d /Applications/Xcode_${XCODE_VERSION}*.app 2>/dev/null | head -1)
+          if [ -z "$XCODE_APP" ]; then
+            echo "::error::Xcode $XCODE_VERSION is not installed on ${{ inputs.runner }}"
+            ls -d /Applications/Xcode*
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          # Free disk space: other Xcode versions and unrelated SDKs.
+          for app in /Applications/Xcode*.app; do
+            [ "$app" != "$XCODE_APP" ] && sudo rm -rf "$app" || true
+          done
+          sudo rm -rf ~/Library/Android /usr/local/share/dotnet /usr/local/lib/node_modules || true
+          df -h /
+
+      - name: Build
+        if: inputs.mode != 'probe'
+        run: |
+          set -o pipefail
+          if [ "${{ inputs.mode }}" = "ipa" ]; then
+            CONFIGURATION=release_arm64
+            KEEP_GOING=""
+          else
+            CONFIGURATION=debug_sim_arm64
+            KEEP_GOING="--continueOnError"
+          fi
+          python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
+          python3 -u build-system/Make/Make.py \
+            --overrideXcodeVersion \
+            --bazelUserRoot=/private/var/tmp/_bazel_ci \
+            build $KEEP_GOING \
+            --configurationPath=build-system/appstore-configuration.json \
+            --codesigningInformationPath=build-system/fake-codesigning \
+            --configuration=$CONFIGURATION \
+            --buildNumber=1 2>&1 | tee build.log
+
+      - name: Error summary
+        if: always() && inputs.mode != 'probe'
+        run: |
+          if [ -f build.log ]; then
+            grep -E "error:|ERROR:" build.log | sort -u | head -300 > errors.txt || true
+            echo "### Errors ($(wc -l < errors.txt | tr -d ' '))" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            head -100 errors.txt >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload log
+        if: always() && inputs.mode != 'probe'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build.log
+            errors.txt
+          if-no-files-found: ignore
+
+      - name: Upload ipa
+        if: success() && inputs.mode == 'ipa'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Telegram-ipa
+          path: bazel-bin/Telegram/Telegram.ipa

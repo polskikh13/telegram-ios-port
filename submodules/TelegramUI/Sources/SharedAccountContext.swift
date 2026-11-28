@@ -284,6 +284,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     
     public let currentMediaDisplaySettings: Atomic<MediaDisplaySettings>
     private var mediaDisplaySettingsDisposable: Disposable?
+    private var exteraSettingsDisposable: Disposable?
     
     public let currentChatSettings: Atomic<ChatSettings>
     private var chatSettingsDisposable: Disposable?
@@ -512,6 +513,13 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             }
         })
         
+        // exteraGram port: keep the settings cache in sync and push flags to modules that cannot import it.
+        ExteraSettingsStore.shared.attach(accountManager: self.accountManager)
+        self.exteraSettingsDisposable = (ExteraSettingsStore.shared.settings
+        |> deliverOnMainQueue).start(next: { settings in
+            HapticFeedback.isGloballyEnabled = settings.inAppVibration
+        })
+
         self.stickerSettingsDisposable = (self.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.stickerSettings])
         |> deliverOnMainQueue).start(next: { [weak self] sharedData in
             if let strongSelf = self {
@@ -1129,6 +1137,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         self.inAppNotificationSettingsDisposable?.dispose()
         self.mediaInputSettingsDisposable?.dispose()
         self.mediaDisplaySettingsDisposable?.dispose()
+        self.exteraSettingsDisposable?.dispose()
         self.chatSettingsDisposable?.dispose()
         self.stickerSettingsDisposable?.dispose()
         self.callDisposable?.dispose()

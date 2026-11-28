@@ -6,6 +6,7 @@ import Display
 import SwiftSignalKit
 import TelegramCore
 import TelegramPresentationData
+import TelegramUIPreferences
 import AppBundle
 import LocalizedPeerData
 import TelegramStringFormatting
@@ -1687,6 +1688,9 @@ public final class ChatEmptyNode: ASDisplayNode {
                         contentType = .premiumRequired
                     } else {
                         if peer.isDeleted || peer.botInfo != nil || peer.flags.contains(.isSupport) || peer.isScam || interfaceState.peerIsBlocked {
+                            contentType = .regular
+                        } else if interfaceState.businessIntro == nil && ExteraSettingsStore.current.disableGreetingSticker {
+                            // exteraGram port (EXT-075): plain empty state instead of the greeting sticker.
                             contentType = .regular
                         } else {
                             contentType = .greeting

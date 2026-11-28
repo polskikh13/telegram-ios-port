@@ -140,6 +140,8 @@ public func stringForMessageTimestamp(timestamp: Int32, dateTimeFormat: Presenta
         gmtime_r(&t, &timeinfo)
     }
     
+    // exteraGram port (EXT-089): "time with seconds" applies to every message/list timestamp.
+    let withSeconds = withSeconds || ExteraSettingsStore.current.formatTimeWithSeconds
     return stringForShortTimestamp(hours: timeinfo.tm_hour, minutes: timeinfo.tm_min, seconds: withSeconds ? timeinfo.tm_sec : nil, dateTimeFormat: dateTimeFormat)
 }
 

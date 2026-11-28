@@ -126,6 +126,10 @@ private final class HapticFeedbackImpl {
 }
 
 public final class HapticFeedback {
+    /// exteraGram port (EXT-204). Set on the main queue by the app from ExteraSettings.inAppVibration;
+    /// Display cannot import the settings module itself.
+    public static var isGloballyEnabled: Bool = true
+
     private var impl: AnyObject?
     
     public init() {
@@ -144,6 +148,10 @@ public final class HapticFeedback {
     
     @available(iOSApplicationExtension 10.0, iOS 10.0, *)
     private func withImpl(_ f: (HapticFeedbackImpl) -> Void) {
+        // exteraGram port (EXT-204): in-app haptics switched off in settings.
+        if !HapticFeedback.isGloballyEnabled {
+            return
+        }
         if self.impl == nil {
             self.impl = HapticFeedbackImpl()
         }

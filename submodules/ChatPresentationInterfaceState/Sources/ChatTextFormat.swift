@@ -2,6 +2,7 @@ import Foundation
 import TextFormat
 import TelegramCore
 import AccountContext
+import TelegramUIPreferences
 
 public func chatTextInputAddFormattingAttribute(_ state: ChatTextInputState, attribute: NSAttributedString.Key, value: Any?) -> ChatTextInputState {
     if !state.selectionRange.isEmpty {
@@ -226,7 +227,7 @@ public func chatTextInputAddMentionAttribute(_ state: ChatTextInputState, peer: 
     let range = NSMakeRange(state.selectionRange.startIndex, state.selectionRange.endIndex - state.selectionRange.startIndex)
     
     if let addressName = peer.addressName, !addressName.isEmpty {
-        let replacementText = "@\(addressName) "
+        let replacementText = "@\(addressName)" + exteraMentionSuffix(peer: peer)
         
         inputText.replaceCharacters(in: range, with: replacementText)
         
@@ -236,7 +237,7 @@ public func chatTextInputAddMentionAttribute(_ state: ChatTextInputState, peer: 
     } else if !peer.compactDisplayTitle.isEmpty {
         let replacementText = NSMutableAttributedString()
         replacementText.append(NSAttributedString(string: peer.compactDisplayTitle, attributes: [ChatTextInputAttributes.textMention: ChatTextInputTextMentionAttribute(peerId: peer.id)]))
-        replacementText.append(NSAttributedString(string: " "))
+        replacementText.append(NSAttributedString(string: exteraMentionSuffix(peer: peer)))
         
         let updatedRange = NSRange(location: range.location , length: range.length)
         
