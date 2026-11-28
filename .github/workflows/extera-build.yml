@@ -1,4 +1,5 @@
 name: Extera build
+# registry touch
 
 # Manual build of the extera-port branch on GitHub's macOS runners.
 #   probe - only lists the Xcode versions installed on the runner (a couple of minutes)
