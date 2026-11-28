@@ -2,6 +2,7 @@ import Foundation
 import TelegramCore
 import TelegramPresentationData
 import TextFormat
+import TelegramUIPreferences
 
 public func stringForTimestamp(day: Int32, month: Int32, year: Int32, dateTimeFormat: PresentationDateTimeFormat) -> String {
     let separator = dateTimeFormat.dateSeparator
@@ -580,6 +581,13 @@ public func stringAndActivityForUserPresence(strings: PresentationStrings, dateT
             let difference = timestamp - statusTimestamp
             if difference < 60 {
                 return (strings.LastSeen_JustNow, false)
+            } else if ExteraSettingsStore.current.relativeLastSeen && difference < 24 * 60 * 60 {
+                // exteraGram port (EXT-091): relative form for the whole last day, also when expanded (profile).
+                if difference < 60 * 60 {
+                    return (strings.LastSeen_MinutesAgo(difference / 60), false)
+                } else {
+                    return (strings.LastSeen_HoursAgo(difference / (60 * 60)), false)
+                }
             } else if difference < 60 * 60 && !expanded {
                 let minutes = difference / 60
                 return (strings.LastSeen_MinutesAgo(minutes), false)

@@ -2,6 +2,7 @@ import Foundation
 import TextFormat
 import TelegramCore
 import AccountContext
+import TelegramUIPreferences
 
 public func chatTextInputAddFormattingAttribute(_ state: ChatTextInputState, attribute: NSAttributedString.Key, value: Any?) -> ChatTextInputState {
     if !state.selectionRange.isEmpty {
@@ -183,11 +184,11 @@ public func chatTextInputRemoveDateAttribute(_ state: ChatTextInputState, select
 /// the rich editor's insert through the node (`chatComposerInsertMention`).
 public func chatTextInputMentionText(peer: EnginePeer) -> NSAttributedString? {
     if let addressName = peer.addressName, !addressName.isEmpty {
-        return NSAttributedString(string: "@\(addressName) ")
+        return NSAttributedString(string: "@\(addressName)" + exteraMentionSuffix(peer: peer))
     } else if !peer.compactDisplayTitle.isEmpty {
         let replacementText = NSMutableAttributedString()
         replacementText.append(NSAttributedString(string: peer.compactDisplayTitle, attributes: [ChatTextInputAttributes.textMention: ChatTextInputTextMentionAttribute(peerId: peer.id)]))
-        replacementText.append(NSAttributedString(string: " "))
+        replacementText.append(NSAttributedString(string: exteraMentionSuffix(peer: peer)))
         return replacementText
     } else {
         return nil

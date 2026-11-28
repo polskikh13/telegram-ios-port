@@ -171,6 +171,8 @@ public struct PresentationResourcesSettings {
     public static let passkeys = renderSettingsIcon(name: "Item List/Icons/Key", backgroundColors: [colorViolet])
     public static let timer = renderSettingsIcon(name: "Item List/Icons/Timer", backgroundColors: [colorPurple])
     public static let email = renderSettingsIcon(name: "Item List/Icons/Email", backgroundColors: [colorViolet])
+    // exteraGram port: entry of the extra settings screen (an existing glyph, no third-party assets).
+    public static let exteraSettings = renderSettingsIcon(name: "Item List/Icons/Brush", backgroundColors: [colorRed])
         
     public static let premium = generateImage(CGSize(width: 30.0, height: 30.0), contextGenerator: { size, context in
         let bounds = CGRect(origin: CGPoint(), size: size)

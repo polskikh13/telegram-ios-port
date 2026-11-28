@@ -9,6 +9,7 @@ import TextFieldComponent
 import BundleIconComponent
 import AccountContext
 import TelegramPresentationData
+import TelegramUIPreferences
 import ChatPresentationInterfaceState
 import LottieComponent
 import ChatContextQuery
@@ -2817,7 +2818,7 @@ public final class MessageInputPanelComponent: Component {
                                     if let range = mentionQueryRange {
                                         let inputText = NSMutableAttributedString(attributedString: inputState.inputText)
                                         if let addressName = peer.addressName, !addressName.isEmpty {
-                                            let replacementText = addressName + " "
+                                            let replacementText = addressName + exteraMentionSuffix(peer: peer)
                                             inputText.replaceCharacters(in: range, with: replacementText)
                                             
                                             let selectionPosition = range.lowerBound + (replacementText as NSString).length
@@ -2825,7 +2826,7 @@ public final class MessageInputPanelComponent: Component {
                                         } else if !peer.compactDisplayTitle.isEmpty {
                                             let replacementText = NSMutableAttributedString()
                                             replacementText.append(NSAttributedString(string: peer.compactDisplayTitle, attributes: [ChatTextInputAttributes.textMention: ChatTextInputTextMentionAttribute(peerId: peer.id)]))
-                                            replacementText.append(NSAttributedString(string: " "))
+                                            replacementText.append(NSAttributedString(string: exteraMentionSuffix(peer: peer)))
                                             
                                             let updatedRange = NSRange(location: range.location - 1, length: range.length + 1)
                                             inputText.replaceCharacters(in: updatedRange, with: replacementText)

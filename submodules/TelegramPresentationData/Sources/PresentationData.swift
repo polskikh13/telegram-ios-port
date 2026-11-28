@@ -303,7 +303,9 @@ public func currentPresentationDataAndSettings(accountManager: AccountManager<Te
         let contactSynchronizationSettings = transaction.getSharedData(ApplicationSpecificSharedDataKeys.contactSynchronizationSettings)
         let stickerSettings = transaction.getSharedData(ApplicationSpecificSharedDataKeys.stickerSettings)
         let chatSettings = transaction.getSharedData(ApplicationSpecificSharedDataKeys.chatSettings)
-        
+        // exteraGram port: fill the settings cache before the first screen is laid out.
+        ExteraSettingsStore.shared.prime(entry: transaction.getSharedData(ApplicationSpecificSharedDataKeys.exteraSettings))
+
         return InternalData(
             localizationSettings: localizationSettings,
             presentationThemeSettings: presentationThemeSettings,

@@ -4,6 +4,7 @@ import Display
 import AccountContext
 import TelegramPresentationData
 import TelegramCore
+import TelegramUIPreferences
 import PeerInfoUI
 import TextFormat
 import PhoneNumberFormat
@@ -177,7 +178,8 @@ func infoItems(
             ))
         }
         
-        if let phone = user.phone {
+        // exteraGram port (EXT-103): no phone row in the own profile when the number is hidden.
+        if let phone = user.phone, !(user.id == context.account.peerId && ExteraSettingsStore.current.hidePhoneNumber) {
             let formattedPhone = formatPhoneNumber(context: context, number: phone)
             let label: String
             if formattedPhone.hasPrefix("+888 ") {
@@ -953,6 +955,11 @@ func infoItems(
         }
     }
     
+    // exteraGram port (EXT-104): ID row of users, groups and channels.
+    if let peer = data.peer, !peer.isDeleted, let idItem = exteraPeerIdItem(peer: peer, presentationData: presentationData, interaction: interaction) {
+        items[.peerInfo]!.append(idItem)
+    }
+
     var result: [(AnyHashable, [PeerInfoScreenItem])] = []
     for section in InfoSection.allCases {
         if let sectionItems = items[section], !sectionItems.isEmpty {

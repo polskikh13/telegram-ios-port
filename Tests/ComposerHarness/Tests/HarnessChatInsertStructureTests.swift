@@ -2,6 +2,7 @@ import XCTest
 import UIKit
 import TelegramCore
 import TextFormat
+import TelegramUIPreferences
 import AccountContext
 import ChatPresentationInterfaceState
 import ChatInputTextNode
@@ -158,7 +159,7 @@ final class HarnessChatInsertStructureTests: XCTestCase {
         HarnessChatInserts.contextMenuMention(peer)(driver.host)
         driver.settle(0.3)
         let model = FuzzModel.normalized(driver.model())
-        XCTAssertTrue(model.plainText.hasSuffix(peer.compactDisplayTitle + " "), "precondition: the mention did not land: \(HarnessP16.describe(model))")
+        XCTAssertTrue(model.plainText.hasSuffix(peer.compactDisplayTitle + exteraMentionSuffix(peer: peer)), "precondition: the mention did not land: \(HarnessP16.describe(model))")
         guard case let .paragraph(first)? = model.blocks.first else {
             return XCTFail("no first paragraph: \(HarnessP16.describe(model))")
         }
@@ -204,7 +205,7 @@ final class HarnessChatInsertStructureTests: XCTestCase {
         HarnessChatInserts.contextMenuMention(peer)(driver.host)
         driver.settle(0.3)
         let model = FuzzModel.normalized(driver.model())
-        XCTAssertTrue(model.plainText.hasSuffix(peer.compactDisplayTitle + " "), "the mention did not land with the editor unfocused: \(HarnessP16.describe(model))")
+        XCTAssertTrue(model.plainText.hasSuffix(peer.compactDisplayTitle + exteraMentionSuffix(peer: peer)), "the mention did not land with the editor unfocused: \(HarnessP16.describe(model))")
         guard case let .paragraph(first)? = model.blocks.first else {
             return XCTFail("no first paragraph: \(HarnessP16.describe(model))")
         }
