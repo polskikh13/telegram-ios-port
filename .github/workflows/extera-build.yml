@@ -121,9 +121,13 @@ jobs:
             CONFIGURATION=debug_sim_arm64
             KEEP_GOING="--continueOnError"
           fi
-          python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
           # The repository's fake profiles expired on 2026-10-30: re-issue them with a future date.
+          # Runs BEFORE ImportCertificates: GenerateProfiles' temp keychain rewrites the user keychain search list
+          # (passing the old list as one argument) and so drops temp.keychain if it was already there.
           python3 .github/scripts/refresh_fake_profiles.py
+          python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
+          security list-keychains -d user
+          security find-identity -p codesigning
           python3 -u build-system/Make/Make.py \
             --overrideXcodeVersion \
             --bazelUserRoot=/private/var/tmp/_bazel_ci \
