@@ -80,6 +80,18 @@ jobs:
           # Never delete other Xcode bundles here: they may be the symlink targets. The runner has ~96 GB free.
           df -h /
 
+      # Bazel disk cache between runs: only changed modules are rebuilt. GitHub keeps 10 GB of caches per repository
+      # (least recently used evicted), so the cache is pruned to fit before saving. One cache line per mode: a simulator
+      # debug build and a device release build share nothing.
+      - name: Restore Bazel cache
+        if: inputs.mode != 'probe'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/telegram-bazel-cache
+          key: bazel-${{ inputs.mode }}-${{ github.run_id }}
+          restore-keys: |
+            bazel-${{ inputs.mode }}-
+
       - name: Build
         if: inputs.mode != 'probe'
         env:
@@ -90,7 +102,8 @@ jobs:
           CONFIG_PATH=build-system/appstore-configuration.json
           if [ "${{ inputs.mode }}" = "ipa" ]; then
             CONFIGURATION=release_arm64
-            KEEP_GOING=""
+            # Report every compile error in one run instead of stopping at the first one.
+            KEEP_GOING="--continueOnError"
             # The fork's own API credentials (repository secrets), never Telegram's official ones.
             if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
               echo "::error::TG_API_ID / TG_API_HASH repository secrets are not set"
@@ -114,6 +127,7 @@ jobs:
           python3 -u build-system/Make/Make.py \
             --overrideXcodeVersion \
             --bazelUserRoot=/private/var/tmp/_bazel_ci \
+            --cacheDir="$HOME/telegram-bazel-cache" \
             build $KEEP_GOING \
             --configurationPath="$CONFIG_PATH" \
             --codesigningInformationPath=build-system/fake-codesigning \
@@ -130,6 +144,27 @@ jobs:
             head -100 errors.txt >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
           fi
+
+      - name: Prune Bazel cache
+        if: always() && inputs.mode != 'probe'
+        run: |
+          CACHE="$HOME/telegram-bazel-cache"
+          [ -d "$CACHE" ] || exit 0
+          du -sh "$CACHE"
+          # Keep the most recently used entries (Bazel touches an entry on every hit) within 9 GB.
+          LIMIT=$((9 * 1024 * 1024 * 1024))
+          find "$CACHE" -type f -print0 | xargs -0 stat -f '%m %z %N' | sort -rn | awk -v limit=$LIMIT '
+            { total += $2; if (total > limit) { $1 = ""; $2 = ""; sub(/^  /, ""); print } }' > "$RUNNER_TEMP/prune.txt"
+          echo "pruning $(wc -l < "$RUNNER_TEMP/prune.txt") files"
+          tr '\n' '\0' < "$RUNNER_TEMP/prune.txt" | xargs -0 rm -f
+          du -sh "$CACHE"
+
+      - name: Save Bazel cache
+        if: always() && inputs.mode != 'probe'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/telegram-bazel-cache
+          key: bazel-${{ inputs.mode }}-${{ github.run_id }}
 
       - name: Upload log
         if: always() && inputs.mode != 'probe'
