@@ -82,11 +82,28 @@ jobs:
 
       - name: Build
         if: inputs.mode != 'probe'
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
         run: |
           set -o pipefail
+          CONFIG_PATH=build-system/appstore-configuration.json
           if [ "${{ inputs.mode }}" = "ipa" ]; then
             CONFIGURATION=release_arm64
             KEEP_GOING=""
+            # The fork's own API credentials (repository secrets), never Telegram's official ones.
+            if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
+              echo "::error::TG_API_ID / TG_API_HASH repository secrets are not set"
+              exit 1
+            fi
+            CONFIG_PATH="$RUNNER_TEMP/fork-configuration.json"
+            python3 - "$CONFIG_PATH" <<'EOF'
+          import json, os, sys
+          config = json.load(open('build-system/appstore-configuration.json'))
+          config['api_id'] = os.environ['TG_API_ID'].strip()
+          config['api_hash'] = os.environ['TG_API_HASH'].strip()
+          json.dump(config, open(sys.argv[1], 'w'), indent=4)
+          EOF
           else
             CONFIGURATION=debug_sim_arm64
             KEEP_GOING="--continueOnError"
@@ -98,7 +115,7 @@ jobs:
             --overrideXcodeVersion \
             --bazelUserRoot=/private/var/tmp/_bazel_ci \
             build $KEEP_GOING \
-            --configurationPath=build-system/appstore-configuration.json \
+            --configurationPath="$CONFIG_PATH" \
             --codesigningInformationPath=build-system/fake-codesigning \
             --configuration=$CONFIGURATION \
             --buildNumber=1 2>&1 | tee build.log
@@ -124,9 +141,22 @@ jobs:
             errors.txt
           if-no-files-found: ignore
 
+      # The repository is public, so anyone signed in to GitHub can download its artifacts, and the .ipa carries
+      # the fork's api_hash. It is uploaded only encrypted, with the api_hash itself as the password. Decrypt:
+      #   openssl enc -d -aes-256-cbc -pbkdf2 -in Telegram.ipa.enc -out Telegram.ipa -pass pass:<api_hash>
+      - name: Encrypt ipa
+        if: success() && inputs.mode == 'ipa'
+        env:
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          IPA=$(ls bazel-bin/Telegram/Telegram.ipa bazel-out/applebin_ios-ios_arm64-opt-ST-*/bin/Telegram/Telegram.ipa 2>/dev/null | head -1)
+          ls -la "$IPA"
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in "$IPA" -out Telegram.ipa.enc -pass env:TG_API_HASH
+
       - name: Upload ipa
         if: success() && inputs.mode == 'ipa'
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-ipa
-          path: bazel-bin/Telegram/Telegram.ipa
+          name: Telegram-ipa-encrypted
+          path: Telegram.ipa.enc
+          retention-days: 3
