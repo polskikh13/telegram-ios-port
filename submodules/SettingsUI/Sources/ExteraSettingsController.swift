@@ -13,9 +13,9 @@ import AccountContext
 // Sections follow the exteraGram layout (General / Profile / Chats); new features add entries here.
 
 private final class ExteraSettingsControllerArguments {
-    let update: ((inout ExteraSettings) -> Void) -> Void
+    let update: (@escaping (inout ExteraSettings) -> Void) -> Void
 
-    init(update: @escaping ((inout ExteraSettings) -> Void) -> Void) {
+    init(update: @escaping (@escaping (inout ExteraSettings) -> Void) -> Void) {
         self.update = update
     }
 }
