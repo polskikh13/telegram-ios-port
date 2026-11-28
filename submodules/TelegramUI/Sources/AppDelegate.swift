@@ -568,8 +568,18 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .mainApp, biometricKeychainService: walletBiometricKeychainService), privateAccessGroup: {
             BuildConfig.keychainAccessGroup(baseAppBundleId: baseAppBundleId)
         })
-        let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-        
+        var maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
+        // exteraGram port: sideload re-signing (GBox, Sideloadly on a free account) often drops the app group
+        // entitlement, and without a container the launch stops on a black screen ("Error 2" below cannot show
+        // without a root controller). Fall back to the app's own container: extensions lose the shared data,
+        // the app itself works.
+        if maybeAppGroupUrl == nil {
+            if let fallbackUrl = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true).appendingPathComponent("telegram-app-group", isDirectory: true) {
+                let _ = try? FileManager.default.createDirectory(at: fallbackUrl, withIntermediateDirectories: true)
+                maybeAppGroupUrl = fallbackUrl
+            }
+        }
+
         let buildConfig = BuildConfig(baseAppBundleId: baseAppBundleId)
         self.buildConfig = buildConfig
         let signatureDict = BuildConfigExtra.signatureDict()
