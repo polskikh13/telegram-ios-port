@@ -161,7 +161,10 @@ var iPhoneDuoSystemReportIsSettled: Bool {
 /// camera), in the view's coordinates. Empty before iOS 27.1.
 func activeOcclusionFrames(in view: UIView) -> [CGRect] {
     if #available(iOS 27.1, *) {
+        // exteraGram port CI: reservedRegions needs the iOS 27.1 SDK (Xcode 27, Swift 6.4); GitHub runners have Xcode 26.6.
+#if compiler(>=6.4)
         return view.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+#endif
     }
     return []
 }
