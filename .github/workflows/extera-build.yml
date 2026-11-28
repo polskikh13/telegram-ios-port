@@ -73,13 +73,11 @@ jobs:
             ls -d /Applications/Xcode*
             exit 1
           fi
+          # Xcode_X.Y.Z.app entries can be symlinks to Xcode_X.Y.app: select the real bundle.
+          XCODE_APP=$(cd "$XCODE_APP" && pwd -P)
           sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
-          # Free disk space: other Xcode versions and unrelated SDKs.
-          for app in /Applications/Xcode*.app; do
-            [ "$app" != "$XCODE_APP" ] && sudo rm -rf "$app" || true
-          done
-          sudo rm -rf ~/Library/Android /usr/local/share/dotnet /usr/local/lib/node_modules || true
+          # Never delete other Xcode bundles here: they may be the symlink targets. The runner has ~96 GB free.
           df -h /
 
       - name: Build
