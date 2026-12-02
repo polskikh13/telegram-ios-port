@@ -198,4 +198,4 @@ jobs:
         with:
           name: Telegram-ipa-encrypted
           path: Telegram.ipa.enc
-          retention-days: 3
+          retention-days: 14
