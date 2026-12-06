@@ -17,6 +17,12 @@ public struct ExteraSettings: Codable, Equatable {
         case botApi = 2
     }
 
+    public enum ProfileTab: Int32, Codable {
+        case standard = 0
+        case media = 1
+        case groupsInCommon = 2
+    }
+
     // MARK: General
 
     /// EXT-089: message and list times are formatted with seconds.
@@ -41,6 +47,34 @@ public struct ExteraSettings: Codable, Equatable {
     public var disableGreetingSticker: Bool
     /// EXT-078: a mention picked from the suggestions is followed by ", " instead of " " (not for bots).
     public var addCommaAfterMention: Bool
+    /// EXT-079: no "send as" avatar in the input panel.
+    public var hideSendAsPeer: Bool
+    /// EXT-084: no round share button next to channel posts.
+    public var hideShareButton: Bool
+    /// EXT-083: forwards counter next to the views of a post.
+    public var showForwardsCount: Bool
+    /// EXT-081: a pencil icon instead of the word "edited".
+    public var replaceEditedWithIcon: Bool
+
+    // MARK: Chat list
+
+    /// EXT-037: no compose button in the chat list navigation bar.
+    public var hideComposeButton: Bool
+    /// EXT-044: pulling the list down while the archive row is revealed opens the archive.
+    public var archiveOnPull: Bool
+    /// EXT-045: no swipe-to-unarchive inside the archive.
+    public var disableUnarchiveSwipe: Bool
+    /// EXT-053: no Premium / Stars promo notices at the top of the chat list.
+    public var hidePremiumPromos: Bool
+
+    // MARK: General (more)
+
+    /// EXT-088: strip stacked combining marks ("Zalgo") from names and message text.
+    public var filterZalgo: Bool
+    /// EXT-106: tab selected when a profile opens.
+    public var defaultProfileTab: ProfileTab
+    /// EXT-128: seconds skipped by a double tap in the video viewer (5, 10, 15 or 30).
+    public var doubleTapSeekDuration: Int32
 
     public static var defaultSettings: ExteraSettings {
         return ExteraSettings()
@@ -55,6 +89,17 @@ public struct ExteraSettings: Codable, Equatable {
         self.showIdAndDc = .telegramApi
         self.disableGreetingSticker = false
         self.addCommaAfterMention = true
+        self.hideSendAsPeer = false
+        self.hideShareButton = true
+        self.showForwardsCount = false
+        self.replaceEditedWithIcon = true
+        self.hideComposeButton = false
+        self.archiveOnPull = false
+        self.disableUnarchiveSwipe = true
+        self.hidePremiumPromos = true
+        self.filterZalgo = true
+        self.defaultProfileTab = .standard
+        self.doubleTapSeekDuration = 10
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -66,6 +111,17 @@ public struct ExteraSettings: Codable, Equatable {
         case showIdAndDc
         case disableGreetingSticker
         case addCommaAfterMention
+        case hideSendAsPeer
+        case hideShareButton
+        case showForwardsCount
+        case replaceEditedWithIcon
+        case hideComposeButton
+        case archiveOnPull
+        case disableUnarchiveSwipe
+        case hidePremiumPromos
+        case filterZalgo
+        case defaultProfileTab
+        case doubleTapSeekDuration
     }
 
     public init(from decoder: Decoder) throws {
@@ -79,6 +135,17 @@ public struct ExteraSettings: Codable, Equatable {
         self.showIdAndDc = (try? container.decodeIfPresent(IdAndDcMode.self, forKey: .showIdAndDc)) ?? defaults.showIdAndDc
         self.disableGreetingSticker = (try? container.decodeIfPresent(Bool.self, forKey: .disableGreetingSticker)) ?? defaults.disableGreetingSticker
         self.addCommaAfterMention = (try? container.decodeIfPresent(Bool.self, forKey: .addCommaAfterMention)) ?? defaults.addCommaAfterMention
+        self.hideSendAsPeer = (try? container.decodeIfPresent(Bool.self, forKey: .hideSendAsPeer)) ?? defaults.hideSendAsPeer
+        self.hideShareButton = (try? container.decodeIfPresent(Bool.self, forKey: .hideShareButton)) ?? defaults.hideShareButton
+        self.showForwardsCount = (try? container.decodeIfPresent(Bool.self, forKey: .showForwardsCount)) ?? defaults.showForwardsCount
+        self.replaceEditedWithIcon = (try? container.decodeIfPresent(Bool.self, forKey: .replaceEditedWithIcon)) ?? defaults.replaceEditedWithIcon
+        self.hideComposeButton = (try? container.decodeIfPresent(Bool.self, forKey: .hideComposeButton)) ?? defaults.hideComposeButton
+        self.archiveOnPull = (try? container.decodeIfPresent(Bool.self, forKey: .archiveOnPull)) ?? defaults.archiveOnPull
+        self.disableUnarchiveSwipe = (try? container.decodeIfPresent(Bool.self, forKey: .disableUnarchiveSwipe)) ?? defaults.disableUnarchiveSwipe
+        self.hidePremiumPromos = (try? container.decodeIfPresent(Bool.self, forKey: .hidePremiumPromos)) ?? defaults.hidePremiumPromos
+        self.filterZalgo = (try? container.decodeIfPresent(Bool.self, forKey: .filterZalgo)) ?? defaults.filterZalgo
+        self.defaultProfileTab = (try? container.decodeIfPresent(ProfileTab.self, forKey: .defaultProfileTab)) ?? defaults.defaultProfileTab
+        self.doubleTapSeekDuration = (try? container.decodeIfPresent(Int32.self, forKey: .doubleTapSeekDuration)) ?? defaults.doubleTapSeekDuration
     }
 
     /// JSON form, used for storage and for the settings backup.

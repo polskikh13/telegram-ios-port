@@ -25,6 +25,10 @@ private enum ExteraSettingsSection: Int32 {
     case profile
     case profileId
     case chats
+    case chatList
+    case messages
+    case profileTab
+    case videoSeek
 }
 
 private enum ExteraSettingsListEntry: ItemListNodeEntry {
@@ -45,6 +49,26 @@ private enum ExteraSettingsListEntry: ItemListNodeEntry {
     case chatsHeader(String)
     case disableGreetingSticker(String, Bool)
     case addCommaAfterMention(String, Bool)
+    case hideSendAsPeer(String, Bool)
+    case filterZalgo(String, Bool)
+    case filterZalgoInfo(String)
+
+    case chatListHeader(String)
+    case hideComposeButton(String, Bool)
+    case archiveOnPull(String, Bool)
+    case disableUnarchiveSwipe(String, Bool)
+    case hidePremiumPromos(String, Bool)
+
+    case messagesHeader(String)
+    case hideShareButton(String, Bool)
+    case showForwardsCount(String, Bool)
+    case replaceEditedWithIcon(String, Bool)
+
+    case profileTabHeader(String)
+    case profileTab(Int32, String, ExteraSettings.ProfileTab, Bool)
+
+    case videoSeekHeader(String)
+    case videoSeek(Int32, String, Bool)
 
     var section: ItemListSectionId {
         switch self {
@@ -54,8 +78,16 @@ private enum ExteraSettingsListEntry: ItemListNodeEntry {
             return ExteraSettingsSection.profile.rawValue
         case .idHeader, .idMode:
             return ExteraSettingsSection.profileId.rawValue
-        case .chatsHeader, .disableGreetingSticker, .addCommaAfterMention:
+        case .chatsHeader, .disableGreetingSticker, .addCommaAfterMention, .hideSendAsPeer, .filterZalgo, .filterZalgoInfo:
             return ExteraSettingsSection.chats.rawValue
+        case .chatListHeader, .hideComposeButton, .archiveOnPull, .disableUnarchiveSwipe, .hidePremiumPromos:
+            return ExteraSettingsSection.chatList.rawValue
+        case .messagesHeader, .hideShareButton, .showForwardsCount, .replaceEditedWithIcon:
+            return ExteraSettingsSection.messages.rawValue
+        case .profileTabHeader, .profileTab:
+            return ExteraSettingsSection.profileTab.rawValue
+        case .videoSeekHeader, .videoSeek:
+            return ExteraSettingsSection.videoSeek.rawValue
         }
     }
 
@@ -89,6 +121,38 @@ private enum ExteraSettingsListEntry: ItemListNodeEntry {
             return 201
         case .addCommaAfterMention:
             return 202
+        case .hideSendAsPeer:
+            return 203
+        case .filterZalgo:
+            return 204
+        case .filterZalgoInfo:
+            return 205
+        case .chatListHeader:
+            return 300
+        case .hideComposeButton:
+            return 301
+        case .archiveOnPull:
+            return 302
+        case .disableUnarchiveSwipe:
+            return 303
+        case .hidePremiumPromos:
+            return 304
+        case .messagesHeader:
+            return 400
+        case .hideShareButton:
+            return 401
+        case .showForwardsCount:
+            return 402
+        case .replaceEditedWithIcon:
+            return 403
+        case .profileTabHeader:
+            return 500
+        case let .profileTab(index, _, _, _):
+            return 501 + index
+        case .videoSeekHeader:
+            return 600
+        case let .videoSeek(index, _, _):
+            return 601 + index
         }
     }
 
@@ -99,9 +163,9 @@ private enum ExteraSettingsListEntry: ItemListNodeEntry {
     func item(presentationData: ItemListPresentationData, arguments: Any) -> ListViewItem {
         let arguments = arguments as! ExteraSettingsControllerArguments
         switch self {
-        case let .generalHeader(text), let .profileHeader(text), let .idHeader(text), let .chatsHeader(text):
+        case let .generalHeader(text), let .profileHeader(text), let .idHeader(text), let .chatsHeader(text), let .chatListHeader(text), let .messagesHeader(text), let .profileTabHeader(text), let .videoSeekHeader(text):
             return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
-        case let .generalInfo(text), let .hidePhoneNumberInfo(text):
+        case let .generalInfo(text), let .hidePhoneNumberInfo(text), let .filterZalgoInfo(text):
             return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
         case let .formatTimeWithSeconds(title, value):
             return self.switchItem(presentationData, title, value) { v in arguments.update { $0.formatTimeWithSeconds = v } }
@@ -121,6 +185,33 @@ private enum ExteraSettingsListEntry: ItemListNodeEntry {
             return self.switchItem(presentationData, title, value) { v in arguments.update { $0.disableGreetingSticker = v } }
         case let .addCommaAfterMention(title, value):
             return self.switchItem(presentationData, title, value) { v in arguments.update { $0.addCommaAfterMention = v } }
+        case let .hideSendAsPeer(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.hideSendAsPeer = v } }
+        case let .filterZalgo(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.filterZalgo = v } }
+        case let .hideComposeButton(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.hideComposeButton = v } }
+        case let .archiveOnPull(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.archiveOnPull = v } }
+        case let .disableUnarchiveSwipe(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.disableUnarchiveSwipe = v } }
+        case let .hidePremiumPromos(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.hidePremiumPromos = v } }
+        case let .hideShareButton(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.hideShareButton = v } }
+        case let .showForwardsCount(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.showForwardsCount = v } }
+        case let .replaceEditedWithIcon(title, value):
+            return self.switchItem(presentationData, title, value) { v in arguments.update { $0.replaceEditedWithIcon = v } }
+        case let .profileTab(_, title, tab, checked):
+            return ItemListCheckboxItem(presentationData: presentationData, systemStyle: .glass, title: title, style: .left, checked: checked, zeroSeparatorInsets: false, sectionId: self.section, action: {
+                arguments.update { $0.defaultProfileTab = tab }
+            })
+        case let .videoSeek(_, title, checked):
+            let seconds = Int32(title.prefix(while: { $0.isNumber })) ?? 10
+            return ItemListCheckboxItem(presentationData: presentationData, systemStyle: .glass, title: title, style: .left, checked: checked, zeroSeparatorInsets: false, sectionId: self.section, action: {
+                arguments.update { $0.doubleTapSeekDuration = seconds }
+            })
         }
     }
 
@@ -157,6 +248,35 @@ private func exteraSettingsEntries(presentationData: PresentationData, settings:
     entries.append(.chatsHeader(strings.sectionChats))
     entries.append(.disableGreetingSticker(strings.disableGreetingSticker, settings.disableGreetingSticker))
     entries.append(.addCommaAfterMention(strings.addCommaAfterMention, settings.addCommaAfterMention))
+    entries.append(.hideSendAsPeer(strings.hideSendAsPeer, settings.hideSendAsPeer))
+    entries.append(.filterZalgo(strings.filterZalgo, settings.filterZalgo))
+    entries.append(.filterZalgoInfo(strings.filterZalgoInfo))
+
+    entries.append(.chatListHeader(strings.sectionChatList))
+    entries.append(.hideComposeButton(strings.hideComposeButton, settings.hideComposeButton))
+    entries.append(.archiveOnPull(strings.archiveOnPull, settings.archiveOnPull))
+    entries.append(.disableUnarchiveSwipe(strings.disableUnarchiveSwipe, settings.disableUnarchiveSwipe))
+    entries.append(.hidePremiumPromos(strings.hidePremiumPromos, settings.hidePremiumPromos))
+
+    entries.append(.messagesHeader(strings.sectionMessages))
+    entries.append(.hideShareButton(strings.hideShareButton, settings.hideShareButton))
+    entries.append(.showForwardsCount(strings.showForwardsCount, settings.showForwardsCount))
+    entries.append(.replaceEditedWithIcon(strings.replaceEditedWithIcon, settings.replaceEditedWithIcon))
+
+    entries.append(.profileTabHeader(strings.sectionProfileTab))
+    let tabs: [(ExteraSettings.ProfileTab, String)] = [
+        (.standard, strings.profileTabStandard),
+        (.media, strings.profileTabMedia),
+        (.groupsInCommon, strings.profileTabGroupsInCommon)
+    ]
+    for (index, (tab, title)) in tabs.enumerated() {
+        entries.append(.profileTab(Int32(index), title, tab, settings.defaultProfileTab == tab))
+    }
+
+    entries.append(.videoSeekHeader(strings.sectionVideoSeek))
+    for (index, seconds) in [Int32(5), 10, 15, 30].enumerated() {
+        entries.append(.videoSeek(Int32(index), strings.seekSeconds(seconds), settings.doubleTapSeekDuration == seconds))
+    }
 
     return entries
 }

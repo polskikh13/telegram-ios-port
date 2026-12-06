@@ -13,7 +13,7 @@ public final class ExteraStrings {
         self.isRussian = code == "ru" || code.hasPrefix("ru-") || code.hasPrefix("ru_")
     }
 
-    private func s(_ en: String, _ ru: String) -> String {
+    func s(_ en: String, _ ru: String) -> String {
         return self.isRussian ? ru : en
     }
 
@@ -22,6 +22,10 @@ public final class ExteraStrings {
     public var sectionGeneral: String { return self.s("GENERAL", "ОСНОВНЫЕ") }
     public var sectionProfile: String { return self.s("PROFILE", "ПРОФИЛЬ") }
     public var sectionChats: String { return self.s("CHATS", "ЧАТЫ") }
+    public var sectionChatList: String { return self.s("CHAT LIST", "СПИСОК ЧАТОВ") }
+    public var sectionMessages: String { return self.s("MESSAGES", "СООБЩЕНИЯ") }
+    public var sectionProfileTab: String { return self.s("DEFAULT PROFILE TAB", "ВКЛАДКА ПРОФИЛЯ ПО УМОЛЧАНИЮ") }
+    public var sectionVideoSeek: String { return self.s("DOUBLE TAP SEEK IN VIDEO", "ПЕРЕМОТКА ДВОЙНЫМ НАЖАТИЕМ") }
 
     public var formatTimeWithSeconds: String { return self.s("Time with Seconds", "Время с секундами") }
     public var disableNumberRounding: String { return self.s("Disable Number Rounding", "Не округлять числа") }
@@ -39,6 +43,21 @@ public final class ExteraStrings {
 
     public var disableGreetingSticker: String { return self.s("Hide Greeting Sticker", "Скрыть приветственный стикер") }
     public var addCommaAfterMention: String { return self.s("Comma After Mention", "Запятая после упоминания") }
+
+    public var hideSendAsPeer: String { return self.s("Hide \"Send As\" Button", "Скрыть кнопку «Отправить как…»") }
+    public var hideShareButton: String { return self.s("Hide Side Share Button", "Скрыть боковую кнопку «Поделиться»") }
+    public var showForwardsCount: String { return self.s("Show Forwards Count", "Показывать число пересылок") }
+    public var replaceEditedWithIcon: String { return self.s("Pencil Icon Instead of \"edited\"", "Иконка вместо «изменено»") }
+    public var hideComposeButton: String { return self.s("Hide Compose Button", "Скрыть кнопку «Написать»") }
+    public var archiveOnPull: String { return self.s("Open Archive by Pulling Down", "Архив по оттягиванию") }
+    public var disableUnarchiveSwipe: String { return self.s("No Unarchive Swipe in Archive", "Отключить свайп разархивации") }
+    public var hidePremiumPromos: String { return self.s("Hide Premium Promos", "Скрыть Premium-подсказки") }
+    public var filterZalgo: String { return self.s("Zalgo Filter", "Фильтр «Zalgo»") }
+    public var filterZalgoInfo: String { return self.s("Removes stacked combining characters from names and messages.", "Убирает искажающие комбинируемые символы из имён и сообщений.") }
+    public var profileTabStandard: String { return self.s("Default", "По умолчанию") }
+    public var profileTabMedia: String { return self.s("Media", "Медиа") }
+    public var profileTabGroupsInCommon: String { return self.s("Groups in Common", "Общие группы") }
+    public func seekSeconds(_ value: Int32) -> String { return self.s("\(value) seconds", "\(value) сек.") }
 
     // Feature strings
     public var phoneHidden: String { return self.s("Phone hidden", "Номер скрыт") }
