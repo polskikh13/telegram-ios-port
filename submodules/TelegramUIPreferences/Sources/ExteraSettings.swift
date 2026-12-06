@@ -99,7 +99,7 @@ public struct ExteraSettings: Codable, Equatable {
         self.hidePremiumPromos = true
         self.filterZalgo = true
         self.defaultProfileTab = .standard
-        self.doubleTapSeekDuration = 10
+        self.doubleTapSeekDuration = 15
     }
 
     private enum CodingKeys: String, CodingKey {

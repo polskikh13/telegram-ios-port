@@ -412,13 +412,15 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
                         }
                     )
                     
-                    self.primaryContext?.rightButton = NavigationBarComponent.Button(id: "compose",
-                        content: .icon(imageName: "Chat List/ComposeIcon"),
-                        tint: .accent,
-                        action: { [weak self] _ in
-                            self?.composePressed()
-                        }
-                    )
+                    if !ExteraSettingsStore.current.hideComposeButton {
+                        self.primaryContext?.rightButton = NavigationBarComponent.Button(id: "compose",
+                            content: .icon(imageName: "Chat List/ComposeIcon"),
+                            tint: .accent,
+                            action: { [weak self] _ in
+                                self?.composePressed()
+                            }
+                        )
+                    }
                     
                     //let backBarButtonItem = UIBarButtonItem(title: self.presentationData.strings.DialogList_Title, style: .plain, target: nil, action: nil)
                     //backBarButtonItem.accessibilityLabel = self.presentationData.strings.Common_Back
@@ -7363,13 +7365,17 @@ private final class ChatListLocationContext {
                         }
                     )
                 } else {
-                    self.rightButton = NavigationBarComponent.Button(id: "compose",
-                        content: .icon(imageName: "Chat List/ComposeIcon"),
-                        tint: .accent,
-                        action: { [weak self] _ in
-                            self?.parentController?.composePressed()
-                        }
-                    )
+                    if ExteraSettingsStore.current.hideComposeButton {
+                        self.rightButton = nil
+                    } else {
+                        self.rightButton = NavigationBarComponent.Button(id: "compose",
+                            content: .icon(imageName: "Chat List/ComposeIcon"),
+                            tint: .accent,
+                            action: { [weak self] _ in
+                                self?.parentController?.composePressed()
+                            }
+                        )
+                    }
                 }
                 
                 if isReorderingTabs {

@@ -12,6 +12,7 @@ import AlertComponent
 import AlertCheckComponent
 import AlertWebpagePreviewComponent
 import UrlHandling
+import UndoUI
 
 public func openUserGeneratedUrl(
     context: AccountContext,
@@ -207,6 +208,10 @@ public func openLinkConfirmationController(
         content: content,
         actions: [
             .init(title: presentationData.strings.Common_Cancel),
+            .init(title: presentationData.strings.Conversation_ContextMenuCopy, action: {
+                UIPasteboard.general.string = displayUrl
+                context.sharedContext.mainWindow?.present(UndoOverlayController(presentationData: presentationData, content: .copy(text: presentationData.strings.Conversation_LinkCopied), elevatedLayout: false, animateInAsReplacement: false, action: { _ in return false }), on: .root, blockInteraction: false, completion: {})
+            }),
             .init(title: presentationData.strings.OpenLinkConfirmation_Open, type: .default, action: {
                 open()
             }),

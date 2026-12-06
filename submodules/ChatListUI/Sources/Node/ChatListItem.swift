@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import AsyncDisplayKit
 import Display
+import TelegramUIPreferences
 import SwiftSignalKit
 import TelegramCore
 import TelegramPresentationData
@@ -876,7 +877,7 @@ private func revealOptions(strings: PresentationStrings, theme: PresentationThem
                 if canArchivePeer(id: peerId, accountPeerId: accountPeerId) {
                     options.append(ItemListRevealOption(key: RevealOptionKey.archive.rawValue, title: strings.ChatList_ArchiveAction, icon: archiveIcon, color: theme.list.itemDisclosureActions.inactive.fillColor, iconColor: theme.list.itemDisclosureActions.inactive.foregroundColor, textColor: theme.chatList.dateTextColor))
                 }
-            } else if canUnarchive {
+            } else if canUnarchive, !ExteraSettingsStore.current.disableUnarchiveSwipe {
                 options.append(ItemListRevealOption(key: RevealOptionKey.unarchive.rawValue, title: strings.ChatList_UnarchiveAction, icon: unarchiveIcon, color: theme.list.itemDisclosureActions.inactive.fillColor, iconColor: theme.list.itemDisclosureActions.inactive.foregroundColor, textColor: theme.chatList.dateTextColor))
             }
         }
@@ -3508,7 +3509,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                                 } else {
                                     textColor = theme.titleColor
                                 }
-                                titleAttributedString = NSAttributedString(string: displayTitle, font: titleFont, textColor: textColor)
+                                titleAttributedString = NSAttributedString(string: exteraFilteredText(displayTitle), font: titleFont, textColor: textColor)
                                 
                                 if case let .channel(channel) = itemPeer.peer, channel.flags.contains(.isMonoforum) {
                                     titleBadgeText = item.presentationData.strings.ChatList_MonoforumLabel
@@ -3541,7 +3542,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                         if case let .channel(channel) = itemPeer.peer, channel.flags.contains(.isMonoforum) {
                             titleBadgeText = item.presentationData.strings.ChatList_MonoforumLabel
                         }
-                        titleAttributedString = NSAttributedString(string: displayTitle, font: titleFont, textColor: textColor)
+                        titleAttributedString = NSAttributedString(string: exteraFilteredText(displayTitle), font: titleFont, textColor: textColor)
                     }
                 case .group:
                     titleAttributedString = NSAttributedString(string: item.presentationData.strings.ChatList_ArchivedChatsTitle, font: titleFont, textColor: theme.titleColor)

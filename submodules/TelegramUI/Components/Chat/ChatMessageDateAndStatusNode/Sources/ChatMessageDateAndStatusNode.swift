@@ -13,6 +13,7 @@ import AnimationCache
 import MultiAnimationRenderer
 import TelegramStringFormatting
 import StaticGlassBackground
+import TelegramUIPreferences
 
 private func maybeAddRotationAnimation(_ layer: CALayer, duration: Double) {
     if let _ = layer.animation(forKey: "clockFrameAnimation") {
@@ -270,7 +271,8 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
         var canViewReactionList: Bool
         var animationCache: AnimationCache
         var animationRenderer: MultiAnimationRenderer
-        
+        var forwardsCount: Int
+
         public init(
             context: AccountContext,
             presentationData: ChatPresentationData,
@@ -295,8 +297,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
             hasAutoremove: Bool,
             canViewReactionList: Bool,
             animationCache: AnimationCache,
-            animationRenderer: MultiAnimationRenderer
+            animationRenderer: MultiAnimationRenderer,
+            forwardsCount: Int = 0
         ) {
+            self.forwardsCount = forwardsCount
             self.context = context
             self.presentationData = presentationData
             self.edited = edited
@@ -610,8 +614,13 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
             if arguments.edited {
                 if let useEditedTimestamp = arguments.context.getAppConfigValue("message_primary_edited_date") as? Bool, useEditedTimestamp {
                 } else {
-                    updatedDateText = "\(arguments.presentationData.strings.Conversation_MessageEditedLabel) \(updatedDateText)"
+                    // exteraGram: a single pencil glyph (U+270E) styled like the date text replaces the word "edited".
+                    let editedLabel = ExteraSettingsStore.current.replaceEditedWithIcon ? "\u{270E}" : arguments.presentationData.strings.Conversation_MessageEditedLabel
+                    updatedDateText = "\(editedLabel) \(updatedDateText)"
                 }
+            }
+            if let _ = arguments.impressionCount, arguments.forwardsCount > 0, ExteraSettingsStore.current.showForwardsCount {
+                updatedDateText = "\u{2197}\u{FE0E}" + compactNumericCountString(arguments.forwardsCount, decimalSeparator: arguments.presentationData.dateTimeFormat.decimalSeparator) + " " + updatedDateText
             }
             if let impressionCount = arguments.impressionCount {
                 updatedDateText = compactNumericCountString(impressionCount, decimalSeparator: arguments.presentationData.dateTimeFormat.decimalSeparator) + " " + updatedDateText

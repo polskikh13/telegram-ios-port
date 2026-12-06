@@ -2410,8 +2410,26 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                         }
                     }
 
+                    let numericQueryText = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let updatedLocalPeersWithNumericId = updatedLocalPeers
+                    |> mapToSignal { peers -> Signal<[EngineRenderedPeer], NoError> in
+                        guard !numericQueryText.isEmpty, numericQueryText.count <= 15, numericQueryText.allSatisfy({ $0.isASCII && $0.isNumber }), let numericId = Int64(numericQueryText), numericId > 0 else {
+                            return .single(peers)
+                        }
+                        let numericPeerId = EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(numericId))
+                        return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: numericPeerId))
+                        |> map { numericPeer -> [EngineRenderedPeer] in
+                            guard let numericPeer = numericPeer else {
+                                return peers
+                            }
+                            var result = peers.filter { $0.peerId != numericPeerId }
+                            result.insert(EngineRenderedPeer(peer: numericPeer), at: 0)
+                            return result
+                        }
+                    }
+
                     foundLocalPeers = combineLatest(
-                        updatedLocalPeers,
+                        updatedLocalPeersWithNumericId,
                         fixedOrRemovedRecentlySearchedPeers
                     )
                     |> mapToSignal { local, allRecentlySearched -> Signal<([EnginePeer.Id: Optional<EnginePeer.NotificationSettings>], [EnginePeer.Id: TelegramEngine.EngineData.Item.Messages.PeerUnreadState.Result], [EngineRenderedPeer], Set<EnginePeer.Id>, EngineGlobalNotificationSettings), NoError> in

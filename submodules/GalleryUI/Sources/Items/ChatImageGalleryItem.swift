@@ -781,6 +781,21 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
                             controller.present(UndoOverlayController(presentationData: strongSelf.presentationData, content: .mediaSaved(text: strongSelf.presentationData.strings.Gallery_ImageSaved), elevatedLayout: false, animateInAsReplacement: false, action: { _ in return false }), in: .window(.root))
                         })
                     })))
+
+                    items.append(.action(ContextMenuActionItem(text: self.presentationData.strings.extera.copyPhoto, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Copy"), color: theme.actionSheet.primaryTextColor) }, action: { [weak self] _, f in
+                        f(.default)
+                        guard let self else {
+                            return
+                        }
+                        let _ = (fetchMediaData(context: context, userLocation: .other, mediaReference: media)
+                        |> deliverOnMainQueue).start(next: { [weak self] (value, isImage) in
+                            guard let self, case let .data(data) = value, data.isComplete, isImage, let image = UIImage(contentsOfFile: data.path) else {
+                                return
+                            }
+                            UIPasteboard.general.image = image
+                            self.galleryController()?.present(UndoOverlayController(presentationData: self.presentationData, content: .copy(text: self.presentationData.strings.extera.photoCopied), elevatedLayout: false, animateInAsReplacement: false, action: { _ in return false }), in: .window(.root))
+                        })
+                    })))
                 }
             }
             

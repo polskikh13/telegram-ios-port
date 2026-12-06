@@ -3288,6 +3288,7 @@ public final class ChatListNode: ListViewImpl {
     
     func revealScrollHiddenItem() {
         var isHiddenItemVisible = false
+        var hiddenArchiveGroupId: EngineChatList.Group?
         self.forEachItemNode({ itemNode in
             if let itemNode = itemNode as? ChatListItemNode, let item = itemNode.item {
                 if case let .peer(peerData) = item.content, let threadInfo = peerData.threadInfo {
@@ -3298,11 +3299,17 @@ public final class ChatListNode: ListViewImpl {
                 if case let .groupReference(groupReference) = item.content {
                     if groupReference.hiddenByDefault {
                         isHiddenItemVisible = true
+                        hiddenArchiveGroupId = groupReference.groupId
                     }
                 }
             }
         })
         if isHiddenItemVisible && !self.currentState.hiddenItemShouldBeTemporaryRevealed {
+            if ExteraSettingsStore.current.archiveOnPull, let archiveGroupId = hiddenArchiveGroupId {
+                Queue.mainQueue().after(0.15) { [weak self] in
+                    self?.groupSelected?(archiveGroupId)
+                }
+            }
             if self.hapticFeedback == nil {
                 self.hapticFeedback = HapticFeedback()
             }

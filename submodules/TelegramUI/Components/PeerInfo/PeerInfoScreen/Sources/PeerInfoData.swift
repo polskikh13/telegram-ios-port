@@ -2779,9 +2779,14 @@ func peerInfoHeaderButtons(peer: EnginePeer?, cachedData: EngineCachedPeerData?,
             case let .broadcast(info):
                 hasDiscussion = info.flags.contains(.hasDiscussionGroup)
             case .group:
-                hasDiscussion = false
+                // EXT-108: a supergroup linked to a channel offers "Open Channel" under the same button key.
+                if let cachedChannelData = cachedData as? CachedChannelData, case let .known(linkedChannelId) = cachedChannelData.linkedDiscussionPeerId, linkedChannelId != nil {
+                    hasDiscussion = true
+                } else {
+                    hasDiscussion = false
+                }
             }
-            
+
             let canLeave: Bool
             switch channel.participationStatus {
             case .member:

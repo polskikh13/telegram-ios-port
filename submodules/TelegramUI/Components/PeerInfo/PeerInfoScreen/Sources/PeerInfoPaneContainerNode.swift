@@ -23,6 +23,7 @@ import UndoUI
 import HorizontalTabsComponent
 import GlassBackgroundComponent
 import EdgeEffect
+import TelegramUIPreferences
 
 final class PeerInfoPaneWrapper {
     let key: PeerInfoPaneKey
@@ -981,7 +982,20 @@ final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizerDelegat
                 self.pendingSwitchToPaneKey = nil
             }
         } else if self.currentPaneKey == nil {
-            self.pendingSwitchToPaneKey = self.initialPaneKey ?? availablePanes.first
+            var extraInitialPaneKey: PeerInfoPaneKey?
+            switch ExteraSettingsStore.current.defaultProfileTab {
+            case .standard:
+                break
+            case .media:
+                if availablePanes.contains(.media) {
+                    extraInitialPaneKey = .media
+                }
+            case .groupsInCommon:
+                if availablePanes.contains(.groupsInCommon) {
+                    extraInitialPaneKey = .groupsInCommon
+                }
+            }
+            self.pendingSwitchToPaneKey = self.initialPaneKey ?? extraInitialPaneKey ?? availablePanes.first
         }
         
         let currentIndex: Int?

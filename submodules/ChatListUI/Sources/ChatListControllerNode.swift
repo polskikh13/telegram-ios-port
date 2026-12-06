@@ -1467,7 +1467,16 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         let headerContent = self.controller?.updateHeaderContent()
         
         var panels: [HeaderPanelContainerComponent.Panel] = []
-        if let chatListNotice = self.controller?.globalControlPanelsContextState?.chatListNotice {
+        var isChatListNoticeHiddenPromo = false
+        if ExteraSettingsStore.current.hidePremiumPromos, let promoCandidate = self.controller?.globalControlPanelsContextState?.chatListNotice {
+            switch promoCandidate {
+            case .premiumUpgrade, .premiumAnnualDiscount, .premiumRestore, .xmasPremiumGift, .starsSubscriptionLowBalance:
+                isChatListNoticeHiddenPromo = true
+            default:
+                break
+            }
+        }
+        if !isChatListNoticeHiddenPromo, let chatListNotice = self.controller?.globalControlPanelsContextState?.chatListNotice {
             panels.append(HeaderPanelContainerComponent.Panel(
                 key: "chatListNotice",
                 orderIndex: 0,

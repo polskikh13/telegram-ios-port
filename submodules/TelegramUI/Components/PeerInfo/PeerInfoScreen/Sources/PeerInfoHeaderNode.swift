@@ -1290,7 +1290,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
             } else if let threadData = threadData {
                 title = threadData.info.title
             } else {
-                title = peer.displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder)
+                title = exteraFilteredText(peer.displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder))
             }
             title = title.replacingOccurrences(of: "\u{1160}", with: "").replacingOccurrences(of: "\u{3164}", with: "")
             if title.replacingOccurrences(of: "\u{fe0e}", with: "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -2341,7 +2341,11 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                 buttonText = presentationData.strings.PeerInfo_ButtonMessage
                 buttonIcon = .message
             case .discussion:
-                buttonText = presentationData.strings.PeerInfo_ButtonDiscuss
+                if case let .channel(channel) = peer, case .group = channel.info {
+                    buttonText = presentationData.strings.extera.openChannel
+                } else {
+                    buttonText = presentationData.strings.PeerInfo_ButtonDiscuss
+                }
                 buttonIcon = .message
             case .call:
                 buttonText = presentationData.strings.PeerInfo_ButtonCall
