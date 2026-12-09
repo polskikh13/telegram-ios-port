@@ -346,6 +346,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     private var recaptchaClientsBySiteKey: [String: Promise<RecaptchaClient>] = [:]
         
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        NSLog("EXTERA: didFinishLaunching begin")
         precondition(!testIsLaunched)
         testIsLaunched = true
         CrashReportCollector.shared.start()
@@ -580,6 +581,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             }
         }
 
+        NSLog("EXTERA: app group container = %@", maybeAppGroupUrl?.path ?? "nil")
         let buildConfig = BuildConfig(baseAppBundleId: baseAppBundleId)
         self.buildConfig = buildConfig
         let signatureDict = BuildConfigExtra.signatureDict()
@@ -702,6 +704,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         )
         
         guard let appGroupUrl = maybeAppGroupUrl else {
+            NSLog("EXTERA: Error 2, no app group container and no fallback")
             self.mainWindow?.presentNative(UIAlertController(title: nil, message: "Error 2", preferredStyle: .alert))
             return true
         }
@@ -735,7 +738,9 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             performAppGroupUpgrades(appGroupPath: appGroupUrl.path, rootPath: rootPath)
         }
         
+        NSLog("EXTERA: rootPath = %@", rootPath)
         let deviceSpecificEncryptionParameters = BuildConfig.deviceSpecificEncryptionParameters(rootPath, baseAppBundleId: baseAppBundleId)
+        NSLog("EXTERA: encryption parameters ready")
         let encryptionParameters = ValueBoxEncryptionParameters(forceEncryptionIfNoSet: false, key: ValueBoxEncryptionParameters.Key(data: deviceSpecificEncryptionParameters.key)!, salt: ValueBoxEncryptionParameters.Salt(data: deviceSpecificEncryptionParameters.salt)!)
         
         TempBox.initializeShared(basePath: rootPath, processType: "app", launchSpecificId: Int64.random(in: Int64.min ... Int64.max))
@@ -1067,13 +1072,16 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             }
         })
         
+        NSLog("EXTERA: setting up the account manager")
         let accountManager: AccountManager<TelegramAccountManagerTypes> = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: false, isReadOnly: false, useCaches: true, removeDatabaseOnError: true, resetLocalSecrets: {
             try resetWalletLocalSecrets()
         })
         self.accountManager = accountManager
+        NSLog("EXTERA: account manager ready")
 
         telegramUIDeclareEncodables()
         initializeAccountManagement()
+        NSLog("EXTERA: account management initialized")
 
         if isUITest,
            let deleteIdx = CommandLine.arguments.firstIndex(of: "--delete-test-account"),
@@ -1130,8 +1138,10 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             }
         }
         
+        NSLog("EXTERA: requesting the presentation data")
         let sharedContextSignal = currentPresentationDataAndSettings(accountManager: accountManager, systemUserInterfaceStyle: systemUserInterfaceStyle)
         |> map { initialPresentationDataAndSettings -> (AccountManager, InitialPresentationDataAndSettings) in
+            NSLog("EXTERA: presentation data loaded")
             return (accountManager, initialPresentationDataAndSettings)
         }
         |> deliverOnMainQueue
@@ -1820,6 +1830,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         }
 
         self.mainWindow?.updateDeviceMetrics()
+        NSLog("EXTERA: makeKeyAndVisible")
         self.window?.makeKeyAndVisible()
 
         for context in connectionOptions.urlContexts {
